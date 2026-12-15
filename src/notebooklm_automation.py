@@ -515,7 +515,7 @@ async def run(args):
             if args.title:
                 if await safe_click(page, 'text="Untitled notebook"', timeout=3000):
                     await page.keyboard.press("Control+A")
-                    await page.keyboard.type(args.title)
+                    await page.keyboard.insert_text(args.title)
                     await page.keyboard.press("Enter")
                     print(f"[NotebookLM] Set notebook title: {args.title}")
             await page.wait_for_timeout(500)
