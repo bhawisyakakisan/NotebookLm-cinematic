@@ -235,7 +235,7 @@ async def run(args):
             # ── Navigate ─────────────────────────────────────────────
             target_url = "https://notebook.google.com/"
             print(f"[NotebookLM] Navigating to {target_url}...")
-            await page.goto(target_url, wait_until="networkidle")
+            await page.goto(target_url, wait_until="domcontentloaded", timeout=60000)
             await page.wait_for_timeout(3000)
             print(f"[NotebookLM] Current page URL: {page.url}")
 
