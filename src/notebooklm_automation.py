@@ -354,22 +354,11 @@ async def run(args):
             await page.wait_for_timeout(3000)
 
             if args.title:
-                await safe_click(page, 'text="Untitled notebook"', timeout=2000)
-                for title_sel in [
-                    'input[value="Untitled notebook"]',
-                    'input[aria-label*="title" i]',
-                    'input[placeholder*="Untitled" i]',
-                    'input:focus',
-                ]:
-                    try:
-                        loc = page.locator(title_sel).first
-                        if await loc.is_visible(timeout=1500):
-                            await loc.fill(args.title)
-                            await loc.press("Enter")
-                            print(f"[NotebookLM] Set notebook title: {args.title}")
-                            break
-                    except Exception:
-                        pass
+                if await safe_click(page, 'text="Untitled notebook"', timeout=2000):
+                    await page.keyboard.press("Control+A")
+                    await page.keyboard.type(args.title)
+                    await page.keyboard.press("Enter")
+                    print(f"[NotebookLM] Set notebook title: {args.title}")
 
             # ── Step 2: Dismiss Onboarding Promo (ONLY promo, NEVER the Add Sources dialog) ──
             print("[NotebookLM] Checking for promo / flexibility popup...")
