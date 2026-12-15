@@ -513,7 +513,24 @@ async def run(args):
             await page.keyboard.press("Escape")
 
             if args.title:
-                if await safe_click(page, 'text="Untitled notebook"', timeout=3000):
+                title_set = False
+                for title_sel in [
+                    'input[value="Untitled notebook"]',
+                    'input[aria-label*="title" i]',
+                    'input[placeholder*="Untitled" i]',
+                ]:
+                    try:
+                        loc = page.locator(title_sel).first
+                        if await loc.is_visible(timeout=1500):
+                            await loc.click()
+                            await loc.fill(args.title)
+                            await loc.press("Enter")
+                            print(f"[NotebookLM] Set notebook title: {args.title}")
+                            title_set = True
+                            break
+                    except Exception:
+                        pass
+                if not title_set and await safe_click(page, 'text="Untitled notebook"', timeout=2000):
                     await page.keyboard.press("Control+A")
                     await page.keyboard.insert_text(args.title)
                     await page.keyboard.press("Enter")
