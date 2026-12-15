@@ -513,28 +513,27 @@ async def run(args):
             await page.keyboard.press("Escape")
 
             if args.title:
-                title_set = False
-                for title_sel in [
-                    'input[value="Untitled notebook"]',
-                    'input[aria-label*="title" i]',
-                    'input[placeholder*="Untitled" i]',
-                ]:
-                    try:
-                        loc = page.locator(title_sel).first
-                        if await loc.is_visible(timeout=1500):
-                            await loc.click()
-                            await loc.fill(args.title)
-                            await loc.press("Enter")
-                            print(f"[NotebookLM] Set notebook title: {args.title}")
-                            title_set = True
-                            break
-                    except Exception:
-                        pass
-                if not title_set and await safe_click(page, 'text="Untitled notebook"', timeout=2000):
-                    await page.keyboard.press("Control+A")
-                    await page.keyboard.insert_text(args.title)
-                    await page.keyboard.press("Enter")
-                    print(f"[NotebookLM] Set notebook title: {args.title}")
+                try:
+                    found = await page.evaluate("""() => {
+                        for (const el of document.querySelectorAll('input, textarea, [contenteditable="true"], h1, span, div')) {
+                            const txt = (el.value !== undefined ? el.value : el.innerText || '').trim();
+                            if (txt === 'Untitled notebook' && el.offsetParent !== null) {
+                                el.click();
+                                el.focus();
+                                return true;
+                            }
+                        }
+                        return false;
+                    }""")
+                    if found:
+                        await page.keyboard.press("Control+A")
+                        await page.keyboard.insert_text(args.title)
+                        await page.keyboard.press("Enter")
+                        print(f"[NotebookLM] Set notebook title: {args.title}")
+                    else:
+                        print("[NotebookLM] Could not find 'Untitled notebook' element to rename.")
+                except Exception as e:
+                    print(f"[NotebookLM] Title rename failed: {e}")
             await page.wait_for_timeout(500)
 
             # ── Step 5: Click Video Overview in Studio panel ─────────
