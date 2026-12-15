@@ -56,9 +56,9 @@ jobs:
 
       - name: Add right-side channel icon overlay
         run: |
-          if [ -f output/raw_video.mp4 ] && [ -f assets/logo.png ]; then
-            ffmpeg -y -i output/raw_video.mp4 -i assets/logo.png \
-              -filter_complex "[1:v]scale=96:-1[logo];[0:v][logo]overlay=W-w-28:28" \
+          if [ -f output/raw_video.mp4 ] && [ -f context/images/brand_logo.png ]; then
+            ffmpeg -y -i output/raw_video.mp4 -i context/images/brand_logo.png \
+              -filter_complex "[1:v]scale=220:-1[logo];[0:v][logo]overlay=28:28" \
               -c:a copy output/final_video.mp4
           elif [ -f output/raw_video.mp4 ]; then
             cp output/raw_video.mp4 output/final_video.mp4
