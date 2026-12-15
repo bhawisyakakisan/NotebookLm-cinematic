@@ -42,8 +42,7 @@ jobs:
           python -c "
           from src.ideas_manager import pick_and_mark_next_idea, resolve_ideas_csv
           csv_path = resolve_ideas_csv()
-          idea = pick_and_mark_next_idea(csv_path)
-          topic = idea.get('topic') or idea.get('title') or 'आधुनिक खेती के तरीके'
+          topic = pick_and_mark_next_idea(csv_path) or 'आधुनिक खेती के तरीके'
           print(f'Selected topic: {topic}')
           open('output/topic.txt', 'w', encoding='utf-8').write(topic)
           "
