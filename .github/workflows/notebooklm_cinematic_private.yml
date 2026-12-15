@@ -47,7 +47,7 @@ jobs:
           open('output/topic.txt', 'w', encoding='utf-8').write(topic)
           "
           TOPIC=$(cat output/topic.txt)
-          python -m src.notebooklm_automation --topic "$TOPIC" --style cinematic --cta-count 3 --out output/raw_video.mp4 || true
+          python -m src.notebooklm_automation --sources output/topic.txt --prompt "$TOPIC" --output output/raw_video.mp4 --storage-state notebooklm_storage_state.json --headless
 
       - name: Add right-side channel icon overlay
         run: |
