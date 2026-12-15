@@ -65,7 +65,7 @@ jobs:
         run: |
           TOPIC=$(cat output/topic.txt)
           python -m src.generate_pack --custom-topic "$TOPIC" --output output/metadata.json
-          python -m src.thumbnail --topic "$TOPIC" --out output/thumbnail.jpg
+          python -m src.thumbnail --text "$TOPIC" --output output/thumbnail.jpg
 
       - name: Upload to YouTube as Private
         if: ${{ hashFiles('output/final_video.mp4') != '' }}
