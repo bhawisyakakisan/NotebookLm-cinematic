@@ -64,7 +64,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           TOPIC=$(cat output/topic.txt)
-          python -m src.generate_pack --topic "$TOPIC" --out output/metadata.json
+          python -m src.generate_pack --custom-topic "$TOPIC" --output output/metadata.json
           python -m src.thumbnail --topic "$TOPIC" --out output/thumbnail.jpg
 
       - name: Upload to YouTube as Private
