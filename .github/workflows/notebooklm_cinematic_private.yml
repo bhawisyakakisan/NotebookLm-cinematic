@@ -3,7 +3,7 @@ name: NotebookLM Cinematic Video (Private Upload)
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 2 * * *" # Daily 08:00 AM IST
+    - cron: "30 3 * * *" # Daily 09:00 AM IST
 
 jobs:
   build-and-upload:
@@ -34,18 +34,29 @@ jobs:
           if [ -n "$NOTEBOOKLM_AUTH_JSON" ]; then echo "$NOTEBOOKLM_AUTH_JSON" > notebooklm_storage_state.json; fi
 
       - name: Pick topic & generate cinematic NotebookLM video
+        id: pick
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
         run: |
           mkdir -p output
           python -c "
+          import os
           from src.ideas_manager import pick_and_mark_next_idea, resolve_ideas_csv
           csv_path = resolve_ideas_csv()
-          topic = pick_and_mark_next_idea(csv_path) or 'आधुनिक खेती के तरीके'
-          print(f'Selected topic: {topic}')
-          open('output/topic.txt', 'w', encoding='utf-8').write(topic)
+          topic = pick_and_mark_next_idea(csv_path)
+          out_file = os.environ.get('GITHUB_OUTPUT')
+          if not topic:
+              print('No unused topics left. Pausing workflow.')
+              if out_file:
+                  open(out_file, 'a').write('has_topic=false\n')
+          else:
+              print(f'Selected topic: {topic}')
+              open('output/topic.txt', 'w', encoding='utf-8').write(topic)
+              if out_file:
+                  open(out_file, 'a').write('has_topic=true\n')
           "
+          if [ ! -f output/topic.txt ]; then exit 0; fi
           TOPIC=$(cat output/topic.txt)
           cat <<EOF > output/prompt.txt
           Create a long-form 16:9 widescreen cinematic documentary-style Video Overview on: $TOPIC
@@ -55,6 +66,7 @@ jobs:
           python -u -m src.notebooklm_automation --sources output/topic.txt --prompt output/prompt.txt --title "$TOPIC" --output output/raw_video.mp4 --storage-state notebooklm_storage_state.json --headless
 
       - name: Add right-side channel icon overlay
+        if: steps.pick.outputs.has_topic == 'true'
         run: |
           if [ -f output/raw_video.mp4 ] && [ -f context/images/brand_logo.png ]; then
             ffmpeg -y -i output/raw_video.mp4 -i context/images/brand_logo.png \
@@ -65,6 +77,7 @@ jobs:
           fi
 
       - name: Generate Thumbnail & Gemini Web YouTube Metadata
+        if: steps.pick.outputs.has_topic == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
@@ -73,7 +86,7 @@ jobs:
           python -m src.thumbnail --text "$TOPIC" --output output/thumbnail.jpg
 
       - name: Upload to YouTube as Private
-        if: ${{ hashFiles('output/final_video.mp4') != '' }}
+        if: ${{ steps.pick.outputs.has_topic == 'true' && hashFiles('output/final_video.mp4') != '' }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
