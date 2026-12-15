@@ -47,7 +47,11 @@ jobs:
           open('output/topic.txt', 'w', encoding='utf-8').write(topic)
           "
           TOPIC=$(cat output/topic.txt)
-          python -m src.notebooklm_automation --sources output/topic.txt --prompt output/topic.txt --output output/raw_video.mp4 --storage-state notebooklm_storage_state.json --headless
+          cat <<EOF > output/prompt.txt
+          Create a cinematic documentary-style Video Overview in Hindi on: $TOPIC
+          In the middle of the video, include the call to action "Subscribe Kisan Badlega" 3 times at 3 different timestamps.
+          EOF
+          python -u -m src.notebooklm_automation --sources output/topic.txt --prompt output/prompt.txt --title "$TOPIC" --output output/raw_video.mp4 --storage-state notebooklm_storage_state.json --headless
 
       - name: Add right-side channel icon overlay
         run: |

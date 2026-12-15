@@ -353,6 +353,22 @@ async def run(args):
             # Allow workspace DOM to stabilize
             await page.wait_for_timeout(3000)
 
+            if args.title:
+                for title_sel in [
+                    'input[value="Untitled notebook"]',
+                    'input[aria-label*="title" i]',
+                    'input[placeholder*="Untitled" i]',
+                ]:
+                    try:
+                        loc = page.locator(title_sel).first
+                        if await loc.is_visible(timeout=1500):
+                            await loc.fill(args.title)
+                            await loc.press("Enter")
+                            print(f"[NotebookLM] Set notebook title: {args.title}")
+                            break
+                    except Exception:
+                        pass
+
             # ── Step 2: Dismiss Onboarding Promo (ONLY promo, NEVER the Add Sources dialog) ──
             print("[NotebookLM] Checking for promo / flexibility popup...")
             try:
@@ -660,6 +676,7 @@ def main():
     ap.add_argument("--output", default="output/notebooklm")
     ap.add_argument("--timeout-minutes", type=int, default=75)
     ap.add_argument("--storage-state", default=None, help="Path to storage_state.json")
+    ap.add_argument("--title", default=None, help="Optional notebook title")
     ap.add_argument("--headless", action="store_true", default=False)
     asyncio.run(run(ap.parse_args()))
 
