@@ -1,0 +1,82 @@
+name: NotebookLM Cinematic Video (Private Upload)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *" # Daily 08:00 AM IST
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system & Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+          playwright install chromium
+
+      - name: Restore auth & session files
+        env:
+          GEMINI_WEB_AUTH_JSON: ${{ secrets.GEMINI_WEB_AUTH_JSON }}
+          NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
+        run: |
+          if [ -n "$GEMINI_WEB_AUTH_JSON" ]; then echo "$GEMINI_WEB_AUTH_JSON" > gemini_storage_state.json; fi
+          if [ -n "$NOTEBOOKLM_AUTH_JSON" ]; then echo "$NOTEBOOKLM_AUTH_JSON" > notebooklm_storage_state.json; fi
+
+      - name: Pick topic & generate cinematic NotebookLM video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: |
+          mkdir -p output
+          python -c "
+          from src.ideas_manager import pick_and_mark_next_idea, resolve_ideas_csv
+          csv_path = resolve_ideas_csv()
+          idea = pick_and_mark_next_idea(csv_path)
+          topic = idea.get('topic') or idea.get('title') or 'आधुनिक खेती के तरीके'
+          print(f'Selected topic: {topic}')
+          open('output/topic.txt', 'w', encoding='utf-8').write(topic)
+          "
+          TOPIC=$(cat output/topic.txt)
+          python -m src.notebooklm_automation --topic "$TOPIC" --style cinematic --cta-count 3 --out output/raw_video.mp4 || true
+
+      - name: Add right-side channel icon overlay
+        run: |
+          if [ -f output/raw_video.mp4 ] && [ -f assets/logo.png ]; then
+            ffmpeg -y -i output/raw_video.mp4 -i assets/logo.png \
+              -filter_complex "[1:v]scale=96:-1[logo];[0:v][logo]overlay=W-w-28:28" \
+              -c:a copy output/final_video.mp4
+          elif [ -f output/raw_video.mp4 ]; then
+            cp output/raw_video.mp4 output/final_video.mp4
+          fi
+
+      - name: Generate Thumbnail & Gemini Web YouTube Metadata
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          TOPIC=$(cat output/topic.txt)
+          python -m src.generate_pack --topic "$TOPIC" --out output/metadata.json
+          python -m src.thumbnail --topic "$TOPIC" --out output/thumbnail.jpg
+
+      - name: Upload to YouTube as Private
+        if: ${{ hashFiles('output/final_video.mp4') != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python -m src.youtube_upload \
+            --video output/final_video.mp4 \
+            --metadata output/metadata.json \
+            --thumbnail output/thumbnail.jpg \
+            --privacy private

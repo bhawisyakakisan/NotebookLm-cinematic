@@ -1,0 +1,44 @@
+{
+  "channel": {
+    "name": "KISAN BADLEGA",
+    "tagline": "Kisan badlega to desh badlega",
+    "niche": "Modern Farming, Indian Agriculture, Crop Protection, High-Yield Techniques & Farmer Success",
+    "language": "Hindi"
+  },
+
+  "title_rules": {
+    "max_length": 80,
+    "language": "Hindi",
+    "structure": "[Crop / Problem] | [Practical Solution / Modern Technique]",
+    "tone": "Clear, Practical, Trustworthy, High-CTR for Indian Farmers (No fake clickbait)",
+    "guidelines": [
+      "Use clear, relatable Hindi/Hinglish hooks focused on yield, cost-saving, or crop protection.",
+      "Mention the crop name or farming technique clearly.",
+      "Keep the title punchy, mobile-first, and under 80 characters."
+    ],
+    "examples": [
+      "गेहूं में खरपतवार नियंत्रण: कम खर्च में पूरी फसल बचाएं | Kisan Badlega",
+      "सरसों की पैदावार दोगुनी करने का सही तरीका | Modern Farming",
+      "धान में कीट और रोग से बचाव: किसान भाई जरूर देखें"
+    ]
+  },
+
+  "description_rules": {
+    "language": "Hindi",
+    "structure": [
+      "hook_summary",
+      "core_question",
+      "key_takeaways",
+      "chapters",
+      "cta",
+      "hashtags"
+    ],
+    "intro_hook": "Welcome to KISAN BADLEGA. Is video mein hum baat karenge: {topic}.",
+    "key_sections": [
+      "🌾 मुख्य समस्या और सही जानकारी",
+      "🚜 आधुनिक खेती और फसल सुरक्षा के तरीके",
+      "💡 किसान भाइयों के लिए जरूरी सुझाव",
+      "🔔 Subscribe to KISAN BADLEGA for modern farming & agriculture updates"
+    ]
+  }
+}

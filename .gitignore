@@ -1,0 +1,6 @@
+﻿.venv/
+output/
+gemini_storage_state.json
+notebooklm_storage_state.json
+__pycache__/
+*.pyc
