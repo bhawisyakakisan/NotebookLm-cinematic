@@ -48,7 +48,8 @@ jobs:
           "
           TOPIC=$(cat output/topic.txt)
           cat <<EOF > output/prompt.txt
-          Create a long-form 16:9 widescreen cinematic documentary-style Video Overview in Hindi on: $TOPIC
+          Create a long-form 16:9 widescreen cinematic documentary-style Video Overview on: $TOPIC
+          Language requirement: Both the spoken voiceover narration and all on-screen text/captions MUST be in Hindi.
           In the middle of the video, include the call to action "Subscribe Kisan Badlega" 3 times at 3 different timestamps.
           EOF
           python -u -m src.notebooklm_automation --sources output/topic.txt --prompt output/prompt.txt --title "$TOPIC" --output output/raw_video.mp4 --storage-state notebooklm_storage_state.json --headless

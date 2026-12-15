@@ -353,13 +353,6 @@ async def run(args):
             # Allow workspace DOM to stabilize
             await page.wait_for_timeout(3000)
 
-            if args.title:
-                if await safe_click(page, 'text="Untitled notebook"', timeout=2000):
-                    await page.keyboard.press("Control+A")
-                    await page.keyboard.type(args.title)
-                    await page.keyboard.press("Enter")
-                    print(f"[NotebookLM] Set notebook title: {args.title}")
-
             # ── Step 2: Dismiss Onboarding Promo (ONLY promo, NEVER the Add Sources dialog) ──
             print("[NotebookLM] Checking for promo / flexibility popup...")
             try:
@@ -518,6 +511,13 @@ async def run(args):
 
             # Dismiss any leftover modal after adding source
             await page.keyboard.press("Escape")
+
+            if args.title:
+                if await safe_click(page, 'text="Untitled notebook"', timeout=3000):
+                    await page.keyboard.press("Control+A")
+                    await page.keyboard.type(args.title)
+                    await page.keyboard.press("Enter")
+                    print(f"[NotebookLM] Set notebook title: {args.title}")
             await page.wait_for_timeout(500)
 
             # ── Step 5: Click Video Overview in Studio panel ─────────
@@ -615,11 +615,35 @@ async def run(args):
             deadline = time.time() + args.timeout_minutes * 60
             while time.time() < deadline:
                 await page.wait_for_timeout(15000)
+                # If still generating, keep waiting
+                try:
+                    if await page.locator('text=/Generating/i').first.is_visible(timeout=1000):
+                        print(f"Still generating... ({int(deadline - time.time())}s remaining)")
+                        continue
+                except Exception:
+                    pass
+
+                # Open 3-dots / More menu if Download isn't directly visible
+                for more_sel in [
+                    '[aria-label*="More options" i]',
+                    '[aria-label*="More actions" i]',
+                    'button[aria-label*="More" i]',
+                ]:
+                    try:
+                        more_btn = page.locator(more_sel).last
+                        if await more_btn.is_visible(timeout=1000):
+                            await more_btn.click()
+                            await page.wait_for_timeout(500)
+                            break
+                    except Exception:
+                        pass
+
                 # Check for download button
                 for dl_sel in [
                     'button:has-text("Download video")',
                     'button:has-text("Download overview")',
                     'button:has-text("Download")',
+                    '[role="menuitem"]:has-text("Download")',
                     '[aria-label*="Download video" i]',
                     '[aria-label*="Download overview" i]',
                     '[aria-label*="Download" i]',
