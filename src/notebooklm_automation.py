@@ -354,10 +354,12 @@ async def run(args):
             await page.wait_for_timeout(3000)
 
             if args.title:
+                await safe_click(page, 'text="Untitled notebook"', timeout=2000)
                 for title_sel in [
                     'input[value="Untitled notebook"]',
                     'input[aria-label*="title" i]',
                     'input[placeholder*="Untitled" i]',
+                    'input:focus',
                 ]:
                     try:
                         loc = page.locator(title_sel).first
