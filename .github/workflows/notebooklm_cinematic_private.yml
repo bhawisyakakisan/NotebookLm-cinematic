@@ -30,7 +30,7 @@ jobs:
           GEMINI_WEB_AUTH_JSON: ${{ secrets.GEMINI_WEB_AUTH_JSON }}
           NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
         run: |
-          if [ -n "$GEMINI_WEB_AUTH_JSON" ]; then echo "$GEMINI_WEB_AUTH_JSON" > gemini_storage_state.json; fi
+          if [ -n "$GEMINI_WEB_AUTH_JSON" ]; then echo "$GEMINI_WEB_AUTH_JSON" > gemini_storage_state.json; cp gemini_storage_state.json storage_state.json; fi
           if [ -n "$NOTEBOOKLM_AUTH_JSON" ]; then echo "$NOTEBOOKLM_AUTH_JSON" > notebooklm_storage_state.json; fi
 
       - name: Pick topic & generate cinematic NotebookLM video
@@ -68,12 +68,18 @@ jobs:
       - name: Add right-side channel icon overlay
         if: steps.pick.outputs.has_topic == 'true'
         run: |
-          if [ -f output/raw_video.mp4 ] && [ -f context/images/brand_logo.png ]; then
-            ffmpeg -y -i output/raw_video.mp4 -i context/images/brand_logo.png \
+          RAW_VIDEO=""
+          if [ -f output/raw_video.mp4 ]; then
+            RAW_VIDEO="output/raw_video.mp4"
+          elif [ -f output/raw_video.mp4/notebooklm_video.mp4 ]; then
+            RAW_VIDEO="output/raw_video.mp4/notebooklm_video.mp4"
+          fi
+          if [ -n "$RAW_VIDEO" ] && [ -f context/images/brand_logo.png ]; then
+            ffmpeg -y -i "$RAW_VIDEO" -i context/images/brand_logo.png \
               -filter_complex "[1:v]scale=220:-1[logo];[0:v][logo]overlay=28:28" \
               -c:a copy output/final_video.mp4
-          elif [ -f output/raw_video.mp4 ]; then
-            cp output/raw_video.mp4 output/final_video.mp4
+          elif [ -n "$RAW_VIDEO" ]; then
+            cp "$RAW_VIDEO" output/final_video.mp4
           fi
 
       - name: Generate Thumbnail & Gemini Web YouTube Metadata
